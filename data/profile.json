@@ -1,15 +1,41 @@
 {
   "chain": [
+    { "id": "heavy-processing-api-gw-ddb-part1", "label": "High-Throughput" },
+    { "id": "m2mp", "label": "M2MP" },
     { "id": "dex", "label": "Dex" },
     { "id": "loyalty", "label": "Web3 Loyalty" },
     { "id": "experience", "label": "Experience" }
   ],
   "projects": [
     {
+      "id": "heavy-processing-api-gw-ddb-part1",
+      "title": "High-Throughput, Scalable Systems",
+      "stack": "AWS · API Gateway · DynamoDB",
+      "image": "images/rapids.png",
+      "alt": "A kayaker in whitewater rapids, standing in for high-throughput systems",
+      "summary": "Around 800K records from roughly 40 API Gateway requests in one to two minutes.",
+      "body": "data/posts/heavy-processing-api-gw-ddb-part1.html",
+      "links": [],
+      "videos": []
+    },
+    {
+      "id": "m2mp",
+      "title": "Private Machine to Machine On-Chain Payments",
+      "stack": "x402 · MPP · AP2",
+      "image": "images/m2mp.png",
+      "alt": "Hands exchanging a coin at a market stall, standing in for machine-to-machine payments",
+      "summary": "AI agents in apps are beginning to pay and transfer value, not only generate text or code.",
+      "body": "data/posts/m2mp.html",
+      "links": [
+        { "label": "ZK Spot Shield", "href": "https://pprogrammingg.github.io/zk-spot-shield/articles/zk-spot-shield-part1.html" }
+      ],
+      "videos": []
+    },
+    {
       "id": "dex",
       "title": "Decentralized Exchange",
       "stack": "Radix · Scrypto · React",
-      "image": "images/dex.png",
+      "image": "images/Bitcoin_Bazaar.png",
       "alt": "Screenshot of the decentralized exchange interface",
       "summary": "A Radix exchange with three recorded flows: connect an account, add liquidity, and swap. Components are Scrypto, the interface is React, and the front end acknowledges the Moralis DEX reference.",
       "body": "data/posts/radix-dex.html",
@@ -32,8 +58,8 @@
       "summary": "Mint on-chain loyalty cards for a person and give them points.",
       "body": "data/posts/ledger-loyalty.html",
       "links": [
-        { "label": "Radix docs", "href": "https://docs.radixdlt.com/docs" },
-        { "label": "RDX Works Gumball Club", "href": "https://github.com/radixdlt/gumball-club/" }
+        { "label": "radix-loyalty", "href": "https://github.com/pprogrammingg/radix-loyalty" },
+        { "label": "Radix docs", "href": "https://docs.radixdlt.com/docs" }
       ],
       "videos": []
     },

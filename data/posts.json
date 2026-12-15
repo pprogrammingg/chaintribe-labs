@@ -21,6 +21,14 @@
       "minutes": 6
     },
     {
+      "id": "m2mp",
+      "title": "Private Machine to Machine On-Chain Payments",
+      "summary": "AI agents in apps are beginning to pay and transfer value, not only generate text or code.",
+      "image": "images/m2mp.png",
+      "imageAlt": "Hands exchanging a coin at a market stall, standing in for machine-to-machine payments",
+      "minutes": 3
+    },
+    {
       "id": "dex",
       "file": "radix-dex",
       "title": "Decentralized Exchange",

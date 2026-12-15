@@ -58,7 +58,7 @@ function files() {
     assert(site.nav.at(-1).id === "contact", "contact is the last nav item");
     const projectEssays = {
       "radix-dex": 2,
-      "ledger-loyalty": 1,
+      "ledger-loyalty": 2,
     };
     for (const [file, paragraphs] of Object.entries(projectEssays)) {
       const body = fs.readFileSync(path.join(ROOT, "data/posts", `${file}.html`), "utf8");
@@ -212,7 +212,7 @@ async function shot(page, name) {
 async function browser(origin, debugPort) {
   const profile = await openPage(debugPort, `${origin}/index.html?check=1`);
   try {
-    await waitFor(profile, "document.body.classList.contains('is-ready') && document.querySelectorAll('.rail-card').length === 3", "profile rail");
+    await waitFor(profile, "document.body.classList.contains('is-ready') && document.querySelectorAll('.rail-card').length === 5", "profile rail");
     assert(await evalValue(profile, "!!document.querySelector('.rail-drawer .rail-handle')") === true, "rail drawer has a left handle");
     await shot(profile, "profile-before-drag.png");
     assert(await evalValue(profile, "!document.body.innerText.includes('I design systems') && !document.getElementById('writing')") === true, "profile intro and writing are gone");
@@ -262,8 +262,8 @@ async function browser(origin, debugPort) {
       });
     })()`));
     assert(pan.handleLeft < 200, `drawer handle should slide in from the left after drag, left=${pan.handleLeft}`);
-    assert(pan.labels.join("|") === "Decentralized Exchange|Web3 Loyalty|More Experience", `short card labels, got ${pan.labels.join("|")}`);
-    assert(pan.href === "blog.html#dex", "clicking a card opens its blog essay");
+    assert(pan.labels.join("|") === "High-Throughput, Scalable Systems|Private Machine to Machine On-Chain Payments|Decentralized Exchange|Web3 Loyalty|More Experience", `short card labels, got ${pan.labels.join("|")}`);
+    assert(pan.href === "blog.html#heavy-processing-api-gw-ddb-part1", "clicking a card opens its blog essay");
     await shot(profile, "profile-after-drag.png");
     await shot(profile, "profile.png");
     await shot(profile, "work.png");
@@ -277,7 +277,10 @@ async function browser(origin, debugPort) {
     assert(await evalValue(blog, "window.__site.tocCount()") === 5, "contents starts with the first five titles");
     await shot(blog, "blog.png");
     await evalValue(blog, "document.querySelector('#toc-list a[data-post=\"heavy-processing-api-gw-ddb-part2\"]').click()");
-    await waitFor(blog, "window.__site.loaded().includes('dex')", "contents click loads neighbors");
+    await waitFor(blog, "window.__site.loaded().includes('m2mp')", "contents click loads neighbors");
+    assert(await evalValue(blog, "document.querySelectorAll('#m2mp .post-body p').length === 2 && document.querySelector('#m2mp .post-body a[href*=\"zk-spot-shield\"]').textContent.trim() === 'read further'") === true, "m2mp essay is two paragraphs with a further link");
+    await evalValue(blog, "document.querySelector('#toc-list a[data-post=\"dex\"]').click()");
+    await waitFor(blog, "window.__site.loaded().includes('dex')", "dex essay loads from contents");
     assert(await evalValue(blog, "document.querySelectorAll('#dex .post-body p').length === 2 && document.querySelectorAll('#dex .videos iframe').length === 3") === true, "project essay is two paragraphs plus its videos");
     await evalValue(blog, "document.getElementById('toc-toggle').click()");
     assert(await evalValue(blog, "document.getElementById('toc-panel').hidden") === true, "contents can minimize");
@@ -287,10 +290,10 @@ async function browser(origin, debugPort) {
 
   const deep = await openPage(debugPort, "about:blank");
   try {
-    await deep.send("Page.navigate", { url: `${origin}/blog.html?check=1#dex` });
-    await waitFor(deep, "location.hash === '#dex' && !!document.getElementById('dex')", "dex essay loaded from the profile link");
-    assert(await evalValue(deep, "window.__site.loaded().join() === 'dex'") === true, "rail deep link loads only the matched essay first");
-    assert(await evalValue(deep, "document.getElementById('dex').classList.contains('is-current')") === true, "matched essay is marked current");
+    await deep.send("Page.navigate", { url: `${origin}/blog.html?check=1#m2mp` });
+    await waitFor(deep, "location.hash === '#m2mp' && !!document.getElementById('m2mp')", "m2mp essay loaded from the profile link");
+    assert(await evalValue(deep, "window.__site.loaded().join() === 'm2mp'") === true, "rail deep link loads only the matched essay first");
+    assert(await evalValue(deep, "document.getElementById('m2mp').classList.contains('is-current')") === true, "matched essay is marked current");
   } finally {
     deep.close();
   }
