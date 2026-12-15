@@ -271,16 +271,36 @@ async function browser(origin, debugPort) {
       return JSON.stringify({ x: card.left + card.width / 2, y: card.top + card.height / 2, tx: m ? Number(m[1]) : NaN, ratio: img.offsetWidth / img.parentElement.offsetWidth, index });
     })()`));
     assert(Math.abs(cardRail.ratio - 1.4) < 0.01, `rail photo is 140% of its card, got ${cardRail.ratio}`);
-    await profile.send("Input.dispatchMouseEvent", { type: "mousePressed", x: cardRail.x, y: cardRail.y, button: "left", clickCount: 1 });
-    await profile.send("Input.dispatchMouseEvent", { type: "mouseMoved", x: cardRail.x - 60, y: cardRail.y, button: "left", buttons: 1 });
-    await profile.send("Input.dispatchMouseEvent", { type: "mouseMoved", x: cardRail.x - 120, y: cardRail.y, button: "left", buttons: 1 });
-    await new Promise((r) => setTimeout(r, 1300));
-    const cardTx = Number(await evalValue(profile, `(() => {
-      const m = getComputedStyle(document.querySelectorAll('.rail-image')[${cardRail.index}]).transform.match(/matrix\\([^,]+,[^,]+,[^,]+,[^,]+,\\s*([^,]+)/);
-      return m ? Number(m[1]) : NaN;
+    const railAt = async (index) => JSON.parse(await evalValue(profile, `(() => {
+      const m = getComputedStyle(document.querySelectorAll('.rail-image')[${index}]).transform.match(/matrix\\([^,]+,[^,]+,[^,]+,[^,]+,\\s*([^,]+)/);
+      return JSON.stringify({ pct: document.getElementById('image-track').dataset.percentage, tx: m ? Number(m[1]) : NaN });
     })()`));
-    assert(cardTx > cardRail.tx + 4, `dragging from a card should slide its photo like the others, before=${cardRail.tx} now=${cardTx}`);
-    await profile.send("Input.dispatchMouseEvent", { type: "mouseReleased", x: cardRail.x - 120, y: cardRail.y, button: "left", clickCount: 1 });
+    assert(await evalValue(profile, "getComputedStyle(document.querySelector('.rail-card')).cursor") === "pointer", "hovering a rail photo shows the link hand");
+    const beforeCard = await railAt(cardRail.index);
+    await profile.send("Input.dispatchMouseEvent", { type: "mousePressed", x: cardRail.x, y: cardRail.y, button: "left", clickCount: 1 });
+    await profile.send("Input.dispatchMouseEvent", { type: "mouseMoved", x: cardRail.x - 120, y: cardRail.y, button: "left", buttons: 1 });
+    await new Promise((r) => setTimeout(r, 400));
+    await profile.send("Input.dispatchMouseEvent", { type: "mouseMoved", x: cardRail.x, y: cardRail.y, button: "left", buttons: 1 });
+    const afterCard = await railAt(cardRail.index);
+    assert(afterCard.pct === beforeCard.pct, `pressing a photo should not drag the rail, before=${beforeCard.pct} now=${afterCard.pct}`);
+    await profile.send("Input.dispatchMouseEvent", { type: "mouseReleased", x: cardRail.x, y: cardRail.y, button: "left", clickCount: 1 });
+    await waitFor(profile, "location.pathname.endsWith('blog.html')", "clicking a rail photo opens its blog essay");
+    assert(await evalValue(profile, "location.hash") === `#${["m2mp", "dex", "heavy-processing-api-gw-ddb-part1", "experience"][cardRail.index]}`, "rail photo click opens the matching essay");
+    await profile.send("Page.navigate", { url: `${origin}/index.html?check=1` });
+    await waitFor(profile, "!!document.querySelector('.rail-image')", "profile reloaded after card click");
+    await new Promise((r) => setTimeout(r, 500));
+    const surface = JSON.parse(await evalValue(profile, `(() => {
+      const pad = document.getElementById('image-track').getBoundingClientRect();
+      return JSON.stringify({ x: pad.left + 24, y: pad.top + 20 });
+    })()`));
+    const beforePad = await railAt(0);
+    await profile.send("Input.dispatchMouseEvent", { type: "mousePressed", x: surface.x + 200, y: surface.y, button: "left", clickCount: 1 });
+    await profile.send("Input.dispatchMouseEvent", { type: "mouseMoved", x: surface.x + 100, y: surface.y, button: "left", buttons: 1 });
+    await profile.send("Input.dispatchMouseEvent", { type: "mouseMoved", x: surface.x, y: surface.y, button: "left", buttons: 1 });
+    await new Promise((r) => setTimeout(r, 1300));
+    const afterPad = await railAt(0);
+    assert(afterPad.tx > beforePad.tx + 4, `dragging the drawer surface slides the photos, before=${beforePad.tx} now=${afterPad.tx}`);
+    await profile.send("Input.dispatchMouseEvent", { type: "mouseReleased", x: surface.x, y: surface.y, button: "left", clickCount: 1 });
     await new Promise((r) => setTimeout(r, 1300));
     const pan = JSON.parse(await evalValue(profile, `(() => {
       const track = document.getElementById('image-track');

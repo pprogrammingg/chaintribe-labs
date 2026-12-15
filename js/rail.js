@@ -19,8 +19,6 @@ export function bindRail(track, stage = track.parentElement) {
   track.dataset.prevPercentage = "0";
   track.dataset.percentage = "0";
 
-  let downX = 0;
-  let dragged = false;
   let hovered = false;
   let idleTimer = 0;
   let bobAnim = null;
@@ -82,9 +80,7 @@ export function bindRail(track, stage = track.parentElement) {
 
   const beginDrag = (clientX, pointerId, target) => {
     stopIdleHint();
-    downX = clientX;
     track.dataset.mouseDownAt = String(clientX);
-    dragged = false;
     activePointer = pointerId;
     try {
       target?.setPointerCapture?.(pointerId);
@@ -104,7 +100,6 @@ export function bindRail(track, stage = track.parentElement) {
   const moveDrag = (clientX, pointerId) => {
     if (track.dataset.mouseDownAt === "0") return;
     if (activePointer != null && pointerId != null && pointerId !== activePointer) return;
-    if (Math.abs(clientX - downX) > 5) dragged = true;
 
     const mouseDelta = parseFloat(track.dataset.mouseDownAt) - clientX;
     const maxDelta = window.innerWidth / 2;
@@ -132,9 +127,10 @@ export function bindRail(track, stage = track.parentElement) {
     el.addEventListener("pointerleave", markLeave);
   }
 
-  // Drag from the handle, cards, or any part of the drawer surface.
+  // Drag from the handle or the drawer surface. Cards are links, not drag handles.
   const onPointerDown = (event) => {
     if (event.button != null && event.button !== 0) return;
+    if (event.target instanceof Element && event.target.closest(".rail-card")) return;
     beginDrag(event.clientX, event.pointerId, event.currentTarget);
   };
 
@@ -148,13 +144,7 @@ export function bindRail(track, stage = track.parentElement) {
   window.addEventListener("pointercancel", endDrag);
 
   track.querySelectorAll(".rail-card").forEach((card) => {
-    card.addEventListener("click", (event) => {
-      if (dragged) {
-        event.preventDefault();
-        event.stopPropagation();
-        dragged = false;
-        return;
-      }
+    card.addEventListener("click", () => {
       const href = card.dataset.href;
       if (href) location.assign(href);
     });

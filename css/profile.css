@@ -145,16 +145,21 @@ body[data-page="profile"] main {
 
 #image-track:hover,
 .rail-drawer:hover,
-.rail-drawer:hover .rail-card,
 .rail-drawer:hover .rail-handle {
   cursor: grab;
 }
 
 #image-track:active,
 .rail-drawer:active,
-.rail-drawer:active .rail-card,
 .rail-drawer:active .rail-handle {
   cursor: grabbing;
+}
+
+/* Photos are links: pointer hand, click opens the essay. Drag is for the drawer only. */
+.rail-drawer .rail-card,
+.rail-drawer:hover .rail-card,
+.rail-drawer:active .rail-card {
+  cursor: pointer;
 }
 
 .rail-handle {
@@ -214,10 +219,9 @@ body[data-page="profile"] main {
   box-shadow: inset 0 0 0 1px var(--line);
   -webkit-user-drag: none;
   user-select: none;
-  cursor: grab;
+  cursor: pointer;
 }
 
-.rail-card:active,
 .rail-handle:active {
   cursor: grabbing;
 }
