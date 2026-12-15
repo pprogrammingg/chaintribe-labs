@@ -1,4 +1,4 @@
-import { spawn } from "node:child_process";
+import { execFileSync, spawn } from "node:child_process";
 import fs from "node:fs";
 import http from "node:http";
 import path from "node:path";
@@ -44,6 +44,9 @@ function unit() {
 }
 
 function files() {
+  const tracked = execFileSync("git", ["ls-files"], { cwd: ROOT, encoding: "utf8" }).split("\n").filter(Boolean);
+  const upper = tracked.filter((file) => !["LICENSE", "README.md"].includes(file) && /[A-Z]/.test(file));
+  assert(upper.length === 0, `file names must be lowercase (deploys are case-sensitive): ${upper.join(", ")}`);
   const posts = JSON.parse(fs.readFileSync(path.join(ROOT, "data/posts.json"), "utf8"));
   const site = JSON.parse(fs.readFileSync(path.join(ROOT, "data/site.json"), "utf8"));
   for (const post of posts.posts) {
