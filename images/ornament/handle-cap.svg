@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 44 44" fill="none" aria-hidden="true">
+  <!-- Handle end medallion: vesica + hex hint -->
+  <g stroke="#e4d3ae" stroke-width="1" stroke-linecap="round">
+    <circle cx="22" cy="22" r="14" opacity="0.45"/>
+    <circle cx="22" cy="22" r="8" opacity="0.8"/>
+    <circle cx="22" cy="14.5" r="8" opacity="0.4"/>
+    <circle cx="22" cy="29.5" r="8" opacity="0.4"/>
+    <circle cx="15.5" cy="18.25" r="8" opacity="0.35"/>
+    <circle cx="28.5" cy="18.25" r="8" opacity="0.35"/>
+    <circle cx="15.5" cy="25.75" r="8" opacity="0.35"/>
+    <circle cx="28.5" cy="25.75" r="8" opacity="0.35"/>
+    <circle cx="22" cy="22" r="2" fill="#b08958" fill-opacity="0.85" stroke="none"/>
+  </g>
+</svg>

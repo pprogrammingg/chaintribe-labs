@@ -12,6 +12,7 @@ export function panTransform(nextPercentage) {
 
 export function bindRail(track, stage = track.parentElement) {
   const images = [...track.getElementsByClassName("rail-image")];
+  const grip = track.querySelector(".rail-handle");
   const hintTarget = stage || track;
 
   track.dataset.mouseDownAt = "0";
@@ -23,6 +24,7 @@ export function bindRail(track, stage = track.parentElement) {
   let hovered = false;
   let idleTimer = 0;
   let bobAnim = null;
+  let activePointer = null;
 
   const prefersReducedMotion = () =>
     matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -66,11 +68,6 @@ export function bindRail(track, stage = track.parentElement) {
     }, IDLE_HINT_MS);
   };
 
-  const onDrawer = (node) => {
-    const el = node instanceof Element ? node : node?.parentElement;
-    return !!(el && track.contains(el));
-  };
-
   const apply = (next) => {
     track.dataset.percentage = String(next);
     track.animate(
@@ -83,24 +80,33 @@ export function bindRail(track, stage = track.parentElement) {
     }
   };
 
-  const handleOnDown = (e) => {
+  const beginDrag = (clientX, pointerId, target) => {
     stopIdleHint();
-    downX = e.clientX;
-    track.dataset.mouseDownAt = String(e.clientX);
+    downX = clientX;
+    track.dataset.mouseDownAt = String(clientX);
     dragged = false;
+    activePointer = pointerId;
+    try {
+      target?.setPointerCapture?.(pointerId);
+    } catch {
+      /* capture can fail on some targets; window listeners still move the rail */
+    }
   };
 
-  const handleOnUp = () => {
+  const endDrag = () => {
+    if (track.dataset.mouseDownAt === "0") return;
     track.dataset.mouseDownAt = "0";
     track.dataset.prevPercentage = track.dataset.percentage || "0";
+    activePointer = null;
     if (!hovered) scheduleIdleHint();
   };
 
-  const handleOnMove = (e) => {
+  const moveDrag = (clientX, pointerId) => {
     if (track.dataset.mouseDownAt === "0") return;
-    if (Math.abs(e.clientX - downX) > 5) dragged = true;
+    if (activePointer != null && pointerId != null && pointerId !== activePointer) return;
+    if (Math.abs(clientX - downX) > 5) dragged = true;
 
-    const mouseDelta = parseFloat(track.dataset.mouseDownAt) - e.clientX;
+    const mouseDelta = parseFloat(track.dataset.mouseDownAt) - clientX;
     const maxDelta = window.innerWidth / 2;
     const percentage = (mouseDelta / maxDelta) * -100;
     const next = Math.max(Math.min(parseFloat(track.dataset.prevPercentage) + percentage, 0), -100);
@@ -121,26 +127,25 @@ export function bindRail(track, stage = track.parentElement) {
     if (track.dataset.mouseDownAt === "0") scheduleIdleHint();
   };
 
-  // Hover on the drawer itself stops the bob immediately.
   for (const el of [hintTarget, track]) {
     el.addEventListener("pointerenter", markHover);
     el.addEventListener("pointerleave", markLeave);
-    el.addEventListener("mouseenter", markHover);
-    el.addEventListener("mouseleave", markLeave);
   }
 
-  window.onmousedown = (e) => {
-    if (!onDrawer(e.target)) return;
-    handleOnDown(e);
+  // Drag from the handle, cards, or any part of the drawer surface.
+  const onPointerDown = (event) => {
+    if (event.button != null && event.button !== 0) return;
+    beginDrag(event.clientX, event.pointerId, event.currentTarget);
   };
-  window.ontouchstart = (e) => {
-    if (!onDrawer(e.target)) return;
-    handleOnDown(e.touches[0]);
-  };
-  window.onmouseup = () => handleOnUp();
-  window.ontouchend = () => handleOnUp();
-  window.onmousemove = (e) => handleOnMove(e);
-  window.ontouchmove = (e) => handleOnMove(e.touches[0]);
+
+  track.addEventListener("pointerdown", onPointerDown);
+  grip?.addEventListener("pointerdown", onPointerDown);
+
+  window.addEventListener("pointermove", (event) => {
+    moveDrag(event.clientX, event.pointerId);
+  });
+  window.addEventListener("pointerup", endDrag);
+  window.addEventListener("pointercancel", endDrag);
 
   track.querySelectorAll(".rail-card").forEach((card) => {
     card.addEventListener("click", (event) => {
@@ -162,7 +167,7 @@ export function bindRail(track, stage = track.parentElement) {
   });
 
   window.addEventListener("dragstart", (event) => {
-    if (onDrawer(event.target)) event.preventDefault();
+    if (track.contains(event.target)) event.preventDefault();
   });
 
   scheduleIdleHint();

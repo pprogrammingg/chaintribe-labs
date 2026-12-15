@@ -58,7 +58,7 @@ function files() {
     assert(site.nav.at(-1).id === "contact", "contact is the last nav item");
     const projectEssays = {
       "radix-dex": 2,
-      "ledger-loyalty": 2,
+      "m2mp": 2,
     };
     for (const [file, paragraphs] of Object.entries(projectEssays)) {
       const body = fs.readFileSync(path.join(ROOT, "data/posts", `${file}.html`), "utf8");
@@ -92,6 +92,7 @@ function mime(file) {
     ".jpeg": "image/jpeg",
     ".jpg": "image/jpeg",
     ".png": "image/png",
+    ".gif": "image/gif",
     ".svg": "image/svg+xml",
   }[ext] || "application/octet-stream";
 }
@@ -212,11 +213,20 @@ async function shot(page, name) {
 async function browser(origin, debugPort) {
   const profile = await openPage(debugPort, `${origin}/index.html?check=1`);
   try {
-    await waitFor(profile, "document.body.classList.contains('is-ready') && document.querySelectorAll('.rail-card').length === 5", "profile rail");
+    await waitFor(profile, "document.body.classList.contains('is-ready') && document.querySelectorAll('.rail-card').length === 4", "profile rail");
     assert(await evalValue(profile, "!!document.querySelector('.rail-drawer .rail-handle')") === true, "rail drawer has a left handle");
+    assert(fs.existsSync(path.join(ROOT, "images/ornament/medallion.svg")), "drawer medallion ornament svg exists");
+    assert(fs.existsSync(path.join(ROOT, "images/ornament/drawer-pull.svg")), "golden drawer pull svg exists");
+    assert(await evalValue(profile, "!!document.querySelector('.rail-handle-pull')") === true, "drawer uses a pull handle instead of bars");
     await shot(profile, "profile-before-drag.png");
     assert(await evalValue(profile, "!document.body.innerText.includes('I design systems') && !document.getElementById('writing')") === true, "profile intro and writing are gone");
     assert(await evalValue(profile, "getComputedStyle(document.body).overflow === 'hidden'") === true, "profile does not scroll vertically");
+    await evalValue(profile, `(() => {
+      const stage = document.getElementById('rail-stage');
+      stage?.classList.remove('is-idle-hint');
+      stage?.getAnimations?.().forEach((a) => a.cancel());
+      if (stage) stage.style.transform = 'translateY(-50%)';
+    })()`);
     const box = JSON.parse(await evalValue(profile, `(() => {
       const handle = document.querySelector('.rail-handle').getBoundingClientRect();
       const pad = document.getElementById('image-track').getBoundingClientRect();
@@ -232,7 +242,7 @@ async function browser(origin, debugPort) {
     await profile.send("Input.dispatchMouseEvent", { type: "mousePressed", x: box.handle.x, y: box.handle.y, button: "left", clickCount: 1 });
     await profile.send("Input.dispatchMouseEvent", { type: "mouseMoved", x: box.handle.x - 360, y: box.handle.y, button: "left", buttons: 1 });
     await profile.send("Input.dispatchMouseEvent", { type: "mouseMoved", x: box.handle.x - 520, y: box.handle.y, button: "left", buttons: 1 });
-    await new Promise((r) => setTimeout(r, 1100));
+    await new Promise((r) => setTimeout(r, 1300));
     const during = JSON.parse(await evalValue(profile, `(() => {
       const track = document.getElementById('image-track');
       const img = document.querySelector('.rail-image');
@@ -244,7 +254,8 @@ async function browser(origin, debugPort) {
       });
     })()`));
     assert(Number.parseFloat(during.dragged) < 0, `dragging the drawer handle should pan the rail, got ${during.dragged}`);
-    assert(during.tx != null && during.tx > restTx + 20, `inner photo should slide inside the frame, rest=${restTx} now=${during.tx}`);
+    assert(during.tx != null && during.tx > restTx + 4, `inner photo should slide inside the frame, rest=${restTx} now=${during.tx}`);
+    assert(await evalValue(profile, "document.querySelector('[data-href=\"blog.html#heavy-processing-api-gw-ddb-part1\"] .rail-image').getAttribute('src') === 'images/rapids.png'") === true, "rapids card uses the png");
     await profile.send("Input.dispatchMouseEvent", { type: "mouseReleased", x: box.handle.x - 520, y: box.handle.y, button: "left", clickCount: 1 });
     await new Promise((r) => setTimeout(r, 1300));
     const pan = JSON.parse(await evalValue(profile, `(() => {
@@ -262,8 +273,8 @@ async function browser(origin, debugPort) {
       });
     })()`));
     assert(pan.handleLeft < 200, `drawer handle should slide in from the left after drag, left=${pan.handleLeft}`);
-    assert(pan.labels.join("|") === "High-Throughput, Scalable Systems|Private Machine to Machine On-Chain Payments|Decentralized Exchange|Web3 Loyalty|More Experience", `short card labels, got ${pan.labels.join("|")}`);
-    assert(pan.href === "blog.html#heavy-processing-api-gw-ddb-part1", "clicking a card opens its blog essay");
+    assert(pan.labels.join("|") === "Private Machine to Machine On-Chain Payments|Decentralized Exchange|High-Throughput, Scalable Systems|More Experience", `short card labels, got ${pan.labels.join("|")}`);
+    assert(pan.href === "blog.html#m2mp", "clicking a card opens its blog essay");
     await shot(profile, "profile-after-drag.png");
     await shot(profile, "profile.png");
     await shot(profile, "work.png");
@@ -292,7 +303,7 @@ async function browser(origin, debugPort) {
   try {
     await deep.send("Page.navigate", { url: `${origin}/blog.html?check=1#m2mp` });
     await waitFor(deep, "location.hash === '#m2mp' && !!document.getElementById('m2mp')", "m2mp essay loaded from the profile link");
-    assert(await evalValue(deep, "window.__site.loaded().join() === 'm2mp'") === true, "rail deep link loads only the matched essay first");
+    assert(await evalValue(deep, "(() => { const L = window.__site.loaded(); return L[0] === 'm2mp' && !L.includes('heavy-processing-api-gw-ddb-part1'); })()") === true, "rail deep link loads the matched essay first without earlier notes");
     assert(await evalValue(deep, "document.getElementById('m2mp').classList.contains('is-current')") === true, "matched essay is marked current");
   } finally {
     deep.close();

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 72" fill="none" aria-hidden="true">
+  <!-- Seed-of-life medallion with padding so repeats stay spaced -->
+  <g transform="translate(36 36)" stroke="#e4d3ae" stroke-width="1" stroke-linecap="round">
+    <circle r="14" opacity="0.4"/>
+    <circle r="8" opacity="0.85"/>
+    <circle cy="-7.5" r="8" opacity="0.42"/>
+    <circle cy="7.5" r="8" opacity="0.42"/>
+    <circle cx="-6.5" cy="-3.75" r="8" opacity="0.38"/>
+    <circle cx="6.5" cy="-3.75" r="8" opacity="0.38"/>
+    <circle cx="-6.5" cy="3.75" r="8" opacity="0.38"/>
+    <circle cx="6.5" cy="3.75" r="8" opacity="0.38"/>
+    <circle r="2" fill="#b08958" fill-opacity="0.9" stroke="none"/>
+  </g>
+</svg>

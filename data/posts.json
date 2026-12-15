@@ -43,15 +43,6 @@
       ]
     },
     {
-      "id": "loyalty",
-      "file": "ledger-loyalty",
-      "title": "Web3 Loyalty",
-      "summary": "",
-      "image": "images/loyalty.png",
-      "imageAlt": "Screenshot of the loyalty program interface",
-      "minutes": 3
-    },
-    {
       "id": "experience",
       "file": "northern-labs-payments",
       "title": "More Experience",

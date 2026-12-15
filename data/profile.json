@@ -1,23 +1,11 @@
 {
   "chain": [
-    { "id": "heavy-processing-api-gw-ddb-part1", "label": "High-Throughput" },
     { "id": "m2mp", "label": "M2MP" },
     { "id": "dex", "label": "Dex" },
-    { "id": "loyalty", "label": "Web3 Loyalty" },
+    { "id": "heavy-processing-api-gw-ddb-part1", "label": "High-Throughput" },
     { "id": "experience", "label": "Experience" }
   ],
   "projects": [
-    {
-      "id": "heavy-processing-api-gw-ddb-part1",
-      "title": "High-Throughput, Scalable Systems",
-      "stack": "AWS · API Gateway · DynamoDB",
-      "image": "images/rapids.png",
-      "alt": "A kayaker in whitewater rapids, standing in for high-throughput systems",
-      "summary": "Around 800K records from roughly 40 API Gateway requests in one to two minutes.",
-      "body": "data/posts/heavy-processing-api-gw-ddb-part1.html",
-      "links": [],
-      "videos": []
-    },
     {
       "id": "m2mp",
       "title": "Private Machine to Machine On-Chain Payments",
@@ -35,7 +23,7 @@
       "id": "dex",
       "title": "Decentralized Exchange",
       "stack": "Radix · Scrypto · React",
-      "image": "images/Bitcoin_Bazaar.png",
+      "image": "images/bitcoin_bazaar.png",
       "alt": "Screenshot of the decentralized exchange interface",
       "summary": "A Radix exchange with three recorded flows: connect an account, add liquidity, and swap. Components are Scrypto, the interface is React, and the front end acknowledges the Moralis DEX reference.",
       "body": "data/posts/radix-dex.html",
@@ -50,17 +38,14 @@
       ]
     },
     {
-      "id": "loyalty",
-      "title": "Web3 Loyalty",
-      "stack": "Radix · Scrypto · React",
-      "image": "images/loyalty.png",
-      "alt": "Screenshot of the loyalty program interface",
-      "summary": "Mint on-chain loyalty cards for a person and give them points.",
-      "body": "data/posts/ledger-loyalty.html",
-      "links": [
-        { "label": "radix-loyalty", "href": "https://github.com/pprogrammingg/radix-loyalty" },
-        { "label": "Radix docs", "href": "https://docs.radixdlt.com/docs" }
-      ],
+      "id": "heavy-processing-api-gw-ddb-part1",
+      "title": "High-Throughput, Scalable Systems",
+      "stack": "AWS · API Gateway · DynamoDB",
+      "image": "images/rapids.png",
+      "alt": "A kayaker in whitewater rapids, standing in for high-throughput systems",
+      "summary": "Around 800K records from roughly 40 API Gateway requests in one to two minutes.",
+      "body": "data/posts/heavy-processing-api-gw-ddb-part1.html",
+      "links": [],
       "videos": []
     },
     {

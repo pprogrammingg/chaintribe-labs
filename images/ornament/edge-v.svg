@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 96" fill="none" aria-hidden="true">
+  <!-- Tileable vertical edge: vesica arcs + nodes -->
+  <g stroke="#e4d3ae" stroke-width="0.85" stroke-linecap="round">
+    <path d="M8 2 V94" opacity="0.35"/>
+    <path d="M8 8 C2 14 2 22 8 28 C14 22 14 14 8 8Z" opacity="0.8"/>
+    <path d="M8 36 C2 42 2 50 8 56 C14 50 14 42 8 36Z" opacity="0.8"/>
+    <path d="M8 64 C2 70 2 78 8 84 C14 78 14 70 8 64Z" opacity="0.8"/>
+    <circle cx="8" cy="18" r="1.2" fill="#b08958" stroke="none"/>
+    <circle cx="8" cy="46" r="1.2" fill="#b08958" stroke="none"/>
+    <circle cx="8" cy="74" r="1.2" fill="#b08958" stroke="none"/>
+  </g>
+</svg>
