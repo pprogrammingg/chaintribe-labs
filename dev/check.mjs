@@ -258,6 +258,27 @@ async function browser(origin, debugPort) {
     assert(await evalValue(profile, "document.querySelector('[data-href=\"blog.html#heavy-processing-api-gw-ddb-part1\"] .rail-image').getAttribute('src') === 'images/rapids.png'") === true, "rapids card uses the png");
     await profile.send("Input.dispatchMouseEvent", { type: "mouseReleased", x: box.handle.x - 520, y: box.handle.y, button: "left", clickCount: 1 });
     await new Promise((r) => setTimeout(r, 1300));
+    assert(await evalValue(profile, "!document.querySelector('.rail-card .pan-window, .rail-handle .pan-window')") === true, "rail photos are not wrapped in elastic pan windows");
+    const cardRail = JSON.parse(await evalValue(profile, `(() => {
+      const cards = [...document.querySelectorAll('.rail-card')];
+      const index = cards.findIndex((el) => { const r = el.getBoundingClientRect(); return r.left > 0 && r.right < innerWidth; });
+      const card = cards[index].getBoundingClientRect();
+      const img = cards[index].querySelector('.rail-image');
+      const m = getComputedStyle(img).transform.match(/matrix\\([^,]+,[^,]+,[^,]+,[^,]+,\\s*([^,]+)/);
+      return JSON.stringify({ x: card.left + card.width / 2, y: card.top + card.height / 2, tx: m ? Number(m[1]) : NaN, ratio: img.offsetWidth / img.parentElement.offsetWidth, index });
+    })()`));
+    assert(Math.abs(cardRail.ratio - 1.4) < 0.01, `rail photo is 140% of its card, got ${cardRail.ratio}`);
+    await profile.send("Input.dispatchMouseEvent", { type: "mousePressed", x: cardRail.x, y: cardRail.y, button: "left", clickCount: 1 });
+    await profile.send("Input.dispatchMouseEvent", { type: "mouseMoved", x: cardRail.x - 60, y: cardRail.y, button: "left", buttons: 1 });
+    await profile.send("Input.dispatchMouseEvent", { type: "mouseMoved", x: cardRail.x - 120, y: cardRail.y, button: "left", buttons: 1 });
+    await new Promise((r) => setTimeout(r, 1300));
+    const cardTx = Number(await evalValue(profile, `(() => {
+      const m = getComputedStyle(document.querySelectorAll('.rail-image')[${cardRail.index}]).transform.match(/matrix\\([^,]+,[^,]+,[^,]+,[^,]+,\\s*([^,]+)/);
+      return m ? Number(m[1]) : NaN;
+    })()`));
+    assert(cardTx > cardRail.tx + 4, `dragging from a card should slide its photo like the others, before=${cardRail.tx} now=${cardTx}`);
+    await profile.send("Input.dispatchMouseEvent", { type: "mouseReleased", x: cardRail.x - 120, y: cardRail.y, button: "left", clickCount: 1 });
+    await new Promise((r) => setTimeout(r, 1300));
     const pan = JSON.parse(await evalValue(profile, `(() => {
       const track = document.getElementById('image-track');
       const labels = [...document.querySelectorAll('.rail-label')].map((el) => el.textContent);

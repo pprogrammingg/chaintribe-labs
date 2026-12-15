@@ -10,11 +10,11 @@ root.innerHTML = `
   <div class="rail-stage" id="rail-stage">
     <div id="image-track" class="rail-drawer" data-mouse-down-at="0" data-prev-percentage="0">
       <div class="rail-handle" aria-hidden="true" title="Drag">
-        <img class="rail-handle-pull" src="images/ornament/drawer-pull.svg" alt="" width="36" height="104" draggable="false">
+        <img class="rail-handle-pull" data-pan-skip="1" src="images/ornament/drawer-pull.svg" alt="" width="36" height="104" draggable="false">
       </div>
       ${profile.projects.map((project) => `
         <div class="rail-card" role="link" tabindex="0" data-href="blog.html#${escapeHtml(project.id)}" aria-label="${escapeHtml(project.title)}">
-          <img class="rail-image" src="${escapeHtml(project.image)}" alt="${escapeHtml(project.alt)}" draggable="false">
+          <img class="rail-image" data-pan-skip="1" src="${escapeHtml(project.image)}" alt="${escapeHtml(project.alt)}" draggable="false">
           <span class="rail-overlay"><span class="rail-label">${escapeHtml(project.title)}</span></span>
         </div>
       `).join("")}
